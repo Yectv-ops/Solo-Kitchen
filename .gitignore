@@ -1,0 +1,11 @@
+*.mp4
+*.wav
+*.mp3
+*.pcm
+*.png
+!pipeline/assets/*.png
+videos/*/stock/
+videos/*/prev/
+videos/*/scenes/
+videos/*/list.txt
+__pycache__/

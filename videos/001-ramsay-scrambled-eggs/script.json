@@ -1,0 +1,40 @@
+[
+ {
+  "id": "hook",
+  "text": "Stop whisking your eggs! This is Gordon Ramsay's trick for the silkiest scrambled eggs ever.",
+  "pause": 0.35
+ },
+ {
+  "id": "ing",
+  "text": "Here's the solo version. Three cold eggs, eight grams of butter, one teaspoon of crème fraîche, salt, pepper, and fresh chives.",
+  "pause": 0.35,
+  "say": "Here's the solo version. Three cold eggs, eight grams of butter, one teaspoon of crem fresh, salt, pepper, and fresh chives."
+ },
+ {
+  "id": "s1",
+  "text": "Crack the eggs straight into a cold pan with the butter. No whisking."
+ },
+ {
+  "id": "s2",
+  "text": "Now, high heat, and keep stirring with a spatula. Thirty seconds on the heat, then ten seconds off."
+ },
+ {
+  "id": "s3",
+  "text": "Repeat that for about three minutes. This on and off rhythm keeps them soft, never rubbery."
+ },
+ {
+  "id": "s4",
+  "text": "Season only at the very end. Salt too early makes them watery."
+ },
+ {
+  "id": "s5",
+  "text": "Stir in the crème fraîche to stop the cooking, top with chives, and pile it on toast.",
+  "pause": 0.35,
+  "say": "Stir in the crem fresh to stop the cooking, top with chives, and pile it on toast."
+ },
+ {
+  "id": "out",
+  "text": "Contains egg and milk. Recipe from Gordon Ramsay Restaurants. Follow Solo Kitchen for more meals for one!",
+  "pause": 0.5
+ }
+]
