@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "taken_at": "2026-12-02T23:08:00Z",
+    "window": "22-32h before run",
+    "videos_in_window": [],
+    "note": "No video in window yet; 001 (OGyNRchijSU) went live 2026-12-02 18:00 ET, ~5 min before this run. First per-video stats on 2026-12-03 run.",
+    "channel": {
+      "subscribers": 0,
+      "views_period": 0,
+      "source": "Metricool YTEV01/YTEV02 (2026-11-25..2026-12-03)"
+    },
+    "health": {
+      "pending_or_error_past_due": 0,
+      "scheduled_today": 1,
+      "note": "Setup day: 001 made manually; first automated production run 2026-12-03 04:23 ET"
+    }
+  }
+]
