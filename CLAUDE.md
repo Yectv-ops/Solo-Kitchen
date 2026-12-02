@@ -108,3 +108,12 @@ Work unattended. Make reasonable decisions and don't ask questions. Use a task l
    better-performing video and a likely reason, a comparison with the earlier average once there are 3 or more days
    of data, and 1–2 concrete suggestions for upcoming videos (hook, topic type, length). Don't invent numbers. If the
    data isn't there yet (YouTube analytics can lag), say so and give whatever is available.
+
+## PROBLEM ALERTS (owner's explicit request, applies to every run)
+If anything goes wrong (setup or download failure, connector error, render or QA failure, a video not published, a
+missed slot, post stuck in PENDING/ERROR, Metricool plan limit, credit or quota limit, git push failure, or anything
+skipped or worked around), alert the owner right away in **Turkish** with SendUserMessage **and** a push notification
+(PushNotification tool, if available). Say what happened, which video or slot it affects, what you already did, and
+whether the owner needs to act. Keep going with whatever still works. Never end a run silently; if you can't finish,
+your last action is the alert. STATS runs also do a health check: past-due unpublished posts, and whether today's
+production scheduled 2 videos.
