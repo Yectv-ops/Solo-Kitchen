@@ -9,3 +9,4 @@ videos/*/prev/
 videos/*/scenes/
 videos/*/list.txt
 __pycache__/
+videos/*/segs.json
