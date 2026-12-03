@@ -117,3 +117,14 @@ skipped or worked around), alert the owner right away in **Turkish** with SendUs
 whether the owner needs to act. Keep going with whatever still works. Never end a run silently; if you can't finish,
 your last action is the alert. STATS runs also do a health check: past-due unpublished posts, and whether today's
 production scheduled 2 videos.
+
+## Skills (owner's decision, 4 Dec 2026)
+The owner's Claude account has the yt-* YouTube skills (names like `yt-script`, `yt-package`, `yt-seo`, `yt-viral`, possibly prefixed `anthropic-skills:`). In every PRODUCTION run, if the Skill tool lists them, load and use them:
+- **yt-script**: after research, generate at least 3 hook options with it, score them, and pick the best one that fits this channel's rules; use its retention-beat structure for the script.
+- **yt-package**: run every title through it before publishing (truncation, duplication, vagueness, natural English). For Shorts the "thumbnail" is frame 0: check the first-frame text with it too.
+- **yt-seo**: write the first two lines of the description and the tags with it, aimed at what a viewer would actually search.
+- **Weekly trends**: a weekly scheduled task writes `data/trends.md` (what is working in this niche right now, found with yt-viral and the YouTube Data API). Read it before choosing topics and hooks.
+Channel hard rules (facts, sources, length limits, language, no guarantees, credit budgets) always win over a skill's suggestion. Never let a skill spend vidIQ credits. If the skills are not available in a run, continue without them and mention it in the report.
+
+## Extra sound effects (4 Dec 2026)
+`assets/audio/sfx/` has ElevenLabs-generated `whoosh_soft`, `whoosh_fast`, `pop_in`, `tick_number` (peak -1 dBFS) you may use in place of synthesized ones, ~12–16 dB under the voice.
