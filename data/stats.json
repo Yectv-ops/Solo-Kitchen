@@ -14,5 +14,53 @@
       "scheduled_today": 1,
       "note": "Setup day: 001 made manually; first automated production run 2026-12-03 04:23 ET"
     }
+  },
+  {
+    "taken_at": "2026-12-03T23:10:00Z",
+    "source": "youtube_api",
+    "videos": [
+      {
+        "n": 1,
+        "youtube_id": "OGyNRchijSU",
+        "published_at": "2026-12-02T23:03:55Z",
+        "duration": "PT46S",
+        "views": 141,
+        "likes": 3,
+        "comments": 0
+      },
+      {
+        "n": 2,
+        "youtube_id": "LyqOn60CE6k",
+        "published_at": "2026-12-03T17:13:09Z",
+        "duration": "PT44S",
+        "views": 66,
+        "likes": 0,
+        "comments": 0
+      },
+      {
+        "n": 3,
+        "youtube_id": "JPIqnYKdcDE",
+        "published_at": "2026-12-03T23:04:25Z",
+        "duration": "PT43S",
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    ],
+    "channel": {
+      "subscribers": 0,
+      "channel_viewCount_api": 27,
+      "sum_video_views": 207,
+      "videoCount": 3,
+      "note": "channel-level viewCount lags behind per-video counts"
+    },
+    "missing_fields": "avg view duration, % viewed, subs gained per video, shares (Studio-only; weekly analysis planned)",
+    "health": {
+      "pending_or_error_past_due": 0,
+      "published_not_on_youtube": 0,
+      "production_2026-12-03": "SUCCEEDED, 2 videos (002, 003)",
+      "metricool_posts_this_month": 3,
+      "metricool_quota_left": 17
+    }
   }
 ]

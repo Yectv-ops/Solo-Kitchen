@@ -14,7 +14,8 @@
     "metricool_post_id": 450978508,
     "metricool_uuid": "-4910000597587246708",
     "youtube_id": "OGyNRchijSU",
-    "status": "PUBLISHED"
+    "status": "PUBLISHED",
+    "youtube_published_at": "2026-12-02T23:03:55Z"
   },
   {
     "n": 2,
@@ -30,8 +31,9 @@
     "publish_at_et": "2026-12-03T12:00:00-05:00",
     "metricool_post_id": 452264906,
     "metricool_uuid": "-529590310509719613",
-    "youtube_id": null,
-    "status": "SCHEDULED"
+    "youtube_id": "LyqOn60CE6k",
+    "status": "PUBLISHED",
+    "youtube_published_at": "2026-12-03T17:13:09Z"
   },
   {
     "n": 3,
@@ -47,7 +49,8 @@
     "publish_at_et": "2026-12-03T18:00:00-05:00",
     "metricool_post_id": 452265318,
     "metricool_uuid": "5544670698543335601",
-    "youtube_id": null,
-    "status": "SCHEDULED"
+    "youtube_id": "JPIqnYKdcDE",
+    "status": "PUBLISHED",
+    "youtube_published_at": "2026-12-03T23:04:25Z"
   }
 ]
