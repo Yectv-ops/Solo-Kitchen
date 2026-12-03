@@ -1,0 +1,10 @@
+[
+ {"id": "hook", "text": "Three ingredients. No garlic, no olive oil. And it's the best tomato sauce you'll ever make.", "pause": 0.35},
+ {"id": "intro", "text": "This is Marcella Hazan's legendary recipe, scaled down for one.", "say": "This is Marchella Hazahn's legendary recipe, scaled down for one.", "pause": 0.3},
+ {"id": "ing", "text": "Half a cup of canned plum tomatoes, eighteen grams of butter, and a quarter of an onion.", "pause": 0.35},
+ {"id": "s1", "text": "Put it all in a small saucepan with a pinch of salt. Don't chop the onion."},
+ {"id": "s2", "text": "Simmer uncovered, low and slow, until the butter floats free from the tomato. Mash the big pieces as you go."},
+ {"id": "s3", "text": "Fish out the onion, then toss the sauce with a hundred grams of hot spaghetti."},
+ {"id": "tip", "text": "Grate some parmesan on top at the table.", "pause": 0.35},
+ {"id": "out", "text": "Contains milk and gluten. Recipe from Marcella Hazan's Essentials of Classic Italian Cooking. Follow Solo Kitchen for more meals for one!", "say": "Contains milk and gluten. Recipe from Marchella Hazahn's Essentials of Classic Italian Cooking. Follow Solo Kitchen for more meals for one!", "pause": 0.5}
+]

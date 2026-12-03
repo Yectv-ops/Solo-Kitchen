@@ -10,6 +10,12 @@ ANTON = lambda s: font("Anton-Regular.ttf", s)
 PBLK = lambda s: font("Poppins-Black.ttf", s)
 PXB = lambda s: font("Poppins-ExtraBold.ttf", s)
 PSB = lambda s: font("Poppins-SemiBold.ttf", s)
+def SERIF(s, weight="Black", italic=False):
+    """Playfair Display (variable). weight: Regular..Black."""
+    f = font("PlayfairDisplay-Italic-VF.ttf" if italic else "PlayfairDisplay-VF.ttf", s)
+    try: f.set_variation_by_name(weight)
+    except Exception: pass
+    return f
 
 YEL = (255, 206, 46); WHITE = (255, 255, 255); RED = (235, 52, 52); GRN = (88, 190, 90)
 
@@ -169,7 +175,7 @@ class Clip:
 # ---------------- captions ----------------
 class Captions:
     """Big word-highlight captions from words.json (whisper timings). fix: dict word->display word."""
-    def __init__(self, words_path, total, fix=None, size=84, cy=1330):
+    def __init__(self, words_path, total, fix=None, size=84, cy=1330, hl=YEL, fnt=None, fg=WHITE, stroke_col=(0, 0, 0)):
         words = json.load(open(words_path)); fix = fix or {}
         for w in words: w["w"] = fix.get(w["w"], w["w"])
         chunks, cur = [], []
@@ -182,7 +188,8 @@ class Captions:
         for i, c in enumerate(chunks):
             nxt = chunks[i + 1][0]["s"] if i + 1 < len(chunks) else total
             out.append({"words": c, "s": c[0]["s"], "e": min(nxt, c[-1]["e"] + 0.6)})
-        self.chunks, self.font, self.cy, self.cache = out, PBLK(size), cy, {}
+        self.chunks, self.font, self.cy, self.cache = out, (fnt or PBLK(size)), cy, {}
+        self.hl, self.fg, self.sc = hl, fg, stroke_col
         self.cy_override = {}  # optional: {(t0,t1): cy}
     def draw(self, base, t):
         cy = self.cy
@@ -195,7 +202,7 @@ class Captions:
                 key = (ci, act)
                 if key not in self.cache:
                     parts = [w["w"].upper().strip(".,!?") for w in ws]
-                    imgs = [text_img(p, self.font, fill=(YEL if i == act else WHITE), stroke=10) for i, p in enumerate(parts)]
+                    imgs = [text_img(p, self.font, fill=(self.hl if i == act else self.fg), stroke=10, sfill=self.sc) for i, p in enumerate(parts)]
                     sp = -12; tw = sum(i.width for i in imgs) + sp * (len(imgs) - 1)
                     if tw > 1000:
                         l1 = imgs[:len(imgs) // 2 + len(imgs) % 2]; lines = [l1, imgs[len(l1):]]
@@ -272,13 +279,14 @@ def vignette():
     return im
 VIG = vignette()
 
-def end_card(allergens, source_name, source_url, note_lines=()):
-    """Outro card 900x760: allergens, recipe source, channel sign-off."""
+def end_card(allergens, source_name, source_url, note_lines=(), icon=None, accent=(200, 140, 0), bg=(255, 252, 244, 248),
+             allergen_bg=(255, 236, 228), brand_font=None):
+    """Outro card 900x760: allergens, recipe source, channel sign-off. icon: RGBA ~130px (default egg)."""
     card = Image.new("RGBA", (900, 760), (0, 0, 0, 0))
     sh = rrect((880, 740), 44, (0, 0, 0, 140)).filter(ImageFilter.GaussianBlur(12)); card.alpha_composite(sh, (12, 16))
-    card.alpha_composite(rrect((880, 740), 44, (255, 252, 244, 248)))
+    card.alpha_composite(rrect((880, 740), 44, bg))
     d = ImageDraw.Draw(card)
-    d.rounded_rectangle([40, 40, 840, 210], 30, fill=(255, 236, 228))
+    d.rounded_rectangle([40, 40, 840, 210], 30, fill=allergen_bg)
     d.text((80, 58), "ALLERGENS", font=PXB(36), fill=(200, 40, 40))
     fa = PXB(52)
     while fa.getlength(allergens) > 740 and fa.size > 30: fa = PXB(fa.size - 2)
@@ -291,9 +299,9 @@ def end_card(allergens, source_name, source_url, note_lines=()):
     for i, l in enumerate(note_lines[:2]):
         d.text((60, 430 + 46 * i), l, font=PSB(34), fill=(90, 85, 75))
     d.line([(60, 548), (840, 548)], fill=(225, 215, 200), width=3)
-    card.alpha_composite(egg_icon(130), (60, 580))
-    d.text((210, 590), "SOLO KITCHEN", font=ANTON(78), fill=(25, 25, 25))
-    d.text((212, 680), "Follow for meals for one", font=PSB(34), fill=(200, 140, 0))
+    card.alpha_composite(icon if icon is not None else egg_icon(130), (60, 580))
+    d.text((210, 590), "SOLO KITCHEN", font=brand_font or ANTON(78), fill=(25, 25, 25))
+    d.text((212, 680), "Follow for meals for one", font=PSB(34), fill=accent)
     return card
 
 # ---------------- renderer ----------------

@@ -1,0 +1,11 @@
+[
+ {"id": "hook", "text": "One ice cube makes leftover rice fluffy again. This is the salmon bowl that broke TikTok.", "pause": 0.35},
+ {"id": "intro", "text": "Emily Mariko's viral lunch, made for one.", "say": "Emily Mareeko's viral lunch, made for one.", "pause": 0.3},
+ {"id": "s1", "text": "Flake fifty-five grams of cooked salmon into a bowl, and top it with one cup of cold cooked rice."},
+ {"id": "s2", "text": "Nestle an ice cube in the middle, cover with parchment, and microwave for one to one and a half minutes."},
+ {"id": "s3", "text": "The ice steams the rice. Take out what's left of the cube."},
+ {"id": "s4", "text": "Add one tablespoon of soy sauce and mix it all up."},
+ {"id": "s5", "text": "Then a tablespoon of Kewpie mayo, a teaspoon of sriracha, and half an avocado.", "say": "Then a tablespoon of Kew pee mayo, a teaspoon of see rah cha, and half an avocado."},
+ {"id": "tip", "text": "Scoop it up with roasted seaweed snacks.", "pause": 0.35},
+ {"id": "out", "text": "Contains fish, soy, egg and wheat. Recipe from I Am a Food Blog. Follow Solo Kitchen for more meals for one!", "pause": 0.5}
+]

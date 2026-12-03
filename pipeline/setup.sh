@@ -9,5 +9,8 @@ pip install --break-system-packages -q kokoro-onnx soundfile faster-whisper scip
 for f in anton/Anton-Regular.ttf poppins/Poppins-ExtraBold.ttf poppins/Poppins-SemiBold.ttf poppins/Poppins-Black.ttf; do
   n=$(basename $f); [ -s "$C/fonts/$n" ] || curl -sL --max-time 60 -o "$C/fonts/$n" "https://raw.githubusercontent.com/google/fonts/main/ofl/$f"
 done
+for f in PlayfairDisplay PlayfairDisplay-Italic; do
+  [ -s "$C/fonts/$f-VF.ttf" ] || curl -sL --max-time 60 -o "$C/fonts/$f-VF.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/$f%5Bwght%5D.ttf"
+done
 python3 -c "import kokoro_onnx, faster_whisper, PIL, scipy; print('setup ok')"
 ls -la "$C" "$C/fonts" | grep -E "onnx|bin|ttf"

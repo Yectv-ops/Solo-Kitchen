@@ -15,5 +15,39 @@
     "metricool_uuid": "-4910000597587246708",
     "youtube_id": "OGyNRchijSU",
     "status": "PUBLISHED"
+  },
+  {
+    "n": 2,
+    "slug": "002-hazan-tomato-butter-sauce",
+    "date_made": "2026-12-03",
+    "topic": "Marcella Hazan's tomato sauce with onion & butter (solo: 120 g canned plum tomatoes, 18 g butter, 1/4 onion, 100 g spaghetti)",
+    "category": "famous chef / pasta",
+    "main_ingredient": "tomatoes",
+    "source": "https://www.pbs.org/food/recipes/marcella-hazans-tomato-sauce-with-onion-and-butter",
+    "style": "Italian trattoria editorial: red-gingham own3d tablecloth, cream/tomato-red palette, Playfair serif titles; hook = '3 ingredients' + red strike-through 'no garlic/no olive oil' over own3d spaghetti hero; editorial recipe card + SCALED FOR ONE stamp; 3-tile ingredient grid with own3d mini renders; red numbered medallions; top-down own3d saucepan simmer (butterfat pooling, bubbles, onion half, spoon mash); stock pasta lift + parmesan grating; cream end card; captions orange highlight; music seed 11",
+    "title": "Marcella Hazan's 3-Ingredient Tomato Sauce, Made for One 🍅",
+    "duration_s": 43.6,
+    "publish_at_et": "2026-12-03T12:00:00-05:00",
+    "metricool_post_id": 452264906,
+    "metricool_uuid": "-529590310509719613",
+    "youtube_id": null,
+    "status": "SCHEDULED"
+  },
+  {
+    "n": 3,
+    "slug": "003-viral-salmon-rice-bowl",
+    "date_made": "2026-12-03",
+    "topic": "Emily Mariko's viral TikTok salmon rice bowl with the ice-cube microwave trick (55 g salmon, 160 g rice, soy, Kewpie, sriracha, avocado, seaweed)",
+    "category": "viral / microwave",
+    "main_ingredient": "salmon + rice",
+    "source": "https://iamafoodblog.com/tiktok-salmon-rice-bowl/",
+    "style": "Japanese-minimal: off-white table, rattan placemat, charcoal bowl; coral/charcoal/nori palette; LEFT-ALIGNED Anton blocks, big coral step numbers 01-05 + progress dots, coral-strip stacking quantity cards; hook = '1 ICE CUBE' macro on rice with arrow, then hero zoom-out; own3d layer reveals (rice over salmon, soy stain, drawn-on mayo/sriracha zigzags, avocado fan, nori); motion-graphic microwave with running timer; no stock; music seed 14",
+    "title": "One Ice Cube Fixes Leftover Rice: The Viral Salmon Bowl 🍚",
+    "duration_s": 42.8,
+    "publish_at_et": "2026-12-03T18:00:00-05:00",
+    "metricool_post_id": 452265318,
+    "metricool_uuid": "5544670698543335601",
+    "youtube_id": null,
+    "status": "SCHEDULED"
   }
 ]
