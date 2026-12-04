@@ -10,6 +10,9 @@ ATTR = ("\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
 def md5(p): return hashlib.md5(open(p, "rb").read()).hexdigest()
 
 def main(paths):
+    names = [os.path.basename(p) for p in paths]
+    if len(set(names)) != len(names):
+        raise SystemExit("duplicate file names (e.g. two final.mp4): copy them to unique names like 004-slug.mp4 first")
     d = tempfile.mkdtemp()
     run = lambda *a: subprocess.run(a, cwd=d, check=True, capture_output=True, text=True)
     run("git", "init", "-q"); run("git", "checkout", "-q", "-b", "tmp")

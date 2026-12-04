@@ -1,0 +1,51 @@
+[
+ {
+  "id": "hook",
+  "text": "You only need one cucumber, one container and five minutes for TikTok's favorite salad.",
+  "pause": 0.35,
+  "speed": 0.9
+ },
+ {
+  "id": "intro",
+  "text": "This is Logan Moffitt's viral cucumber salad.",
+  "say": "This is Logan Moffit's viral cucumber salad.",
+  "pause": 0.3,
+  "speed": 0.96
+ },
+ {
+  "id": "s1",
+  "text": "Slice one whole English cucumber straight into a quart deli container. Use the mandoline guard!",
+  "say": "Slice one whole English cucumber straight into a quart deli container. Use the mandolin guard!",
+  "speed": 0.96
+ },
+ {
+  "id": "s2",
+  "text": "Add one tablespoon of soy sauce, one teaspoon of fish sauce and half a teaspoon of sesame oil.",
+  "speed": 0.96
+ },
+ {
+  "id": "s3",
+  "text": "Then half a teaspoon of sugar, a pinch of MSG, one grated garlic clove and a sliced scallion.",
+  "say": "Then half a teaspoon of sugar, a pinch of M S G, one grated garlic clove and a sliced scallion.",
+  "speed": 0.96
+ },
+ {
+  "id": "shake",
+  "text": "Put the lid on and shake it hard.",
+  "pause": 0.4,
+  "speed": 0.85
+ },
+ {
+  "id": "tip",
+  "text": "Top with sesame seeds and eat it straight from the container. Want heat? Add chili oil.",
+  "pause": 0.35,
+  "speed": 0.96
+ },
+ {
+  "id": "out",
+  "text": "Contains soy, wheat, fish and sesame. Recipe by Logan Moffitt, measured by BuzzFeed. Follow Solo Kitchen for more meals for one!",
+  "say": "Contains soy, wheat, fish and sesame. Recipe by Logan Moffit, measured by BuzzFeed. Follow Solo Kitchen for more meals for one!",
+  "pause": 0.5,
+  "speed": 0.85
+ }
+]

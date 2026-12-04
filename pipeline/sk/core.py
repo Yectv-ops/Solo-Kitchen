@@ -10,6 +10,8 @@ ANTON = lambda s: font("Anton-Regular.ttf", s)
 PBLK = lambda s: font("Poppins-Black.ttf", s)
 PXB = lambda s: font("Poppins-ExtraBold.ttf", s)
 PSB = lambda s: font("Poppins-SemiBold.ttf", s)
+LILITA = lambda s: font("LilitaOne-Regular.ttf", s)
+BEBAS = lambda s: font("BebasNeue-Regular.ttf", s)
 def SERIF(s, weight="Black", italic=False):
     """Playfair Display (variable). weight: Regular..Black."""
     f = font("PlayfairDisplay-Italic-VF.ttf" if italic else "PlayfairDisplay-VF.ttf", s)
@@ -184,13 +186,47 @@ class Captions:
             if w["w"][-1:] in ".,!?" or len(cur) >= 3 or len(txt) > 15:
                 chunks.append(cur); cur = []
         if cur: chunks.append(cur)
+        # reading-speed pass: merge a chunk that would read faster than 20 chars/s with its neighbour
+        # (max 6 words / 30 chars = two big caption lines)
+        def cps(c, nxt):
+            end = nxt[0]["s"] if nxt else total
+            return len(" ".join(w["w"] for w in c)) / max(1e-3, min(end, c[-1]["e"] + 1.2) - c[0]["s"])
+        changed = True
+        while changed:
+            changed = False
+            for i, c in enumerate(chunks):
+                if cps(c, chunks[i + 1] if i + 1 < len(chunks) else None) <= 20: continue
+                for j in (i + 1, i - 1):
+                    if not 0 <= j < len(chunks): continue
+                    a, b = (c, chunks[j]) if j > i else (chunks[j], c)
+                    m = a + b
+                    if a[-1]["w"][-1:] in ".!?": continue  # never merge across a sentence end
+                    if len(m) <= 6 and len(" ".join(w["w"] for w in m)) <= 32:
+                        k = min(i, j); chunks[k:k + 2] = [m]; changed = True; break
+                if changed: break
         out = []
         for i, c in enumerate(chunks):
             nxt = chunks[i + 1][0]["s"] if i + 1 < len(chunks) else total
-            out.append({"words": c, "s": c[0]["s"], "e": min(nxt, c[-1]["e"] + 0.6)})
+            # hold each chunk until the next one starts (up to 1.2 s after its last word) for reading speed
+            hold = 0.5 if c[-1]["w"][-1:] in ".!?" and i + 1 < len(chunks) else 1.2  # sentence end: let the next start early
+            out.append({"words": c, "s": c[0]["s"], "e": min(nxt, c[-1]["e"] + hold)})
+        for i in range(1, len(out)):  # start a chunk a little early when the previous one ended before it
+            out[i]["s"] = max(out[i - 1]["e"], out[i]["s"] - 0.25)
         self.chunks, self.font, self.cy, self.cache = out, (fnt or PBLK(size)), cy, {}
         self.hl, self.fg, self.sc = hl, fg, stroke_col
         self.cy_override = {}  # optional: {(t0,t1): cy}
+    def to_srt(self, path, max_cps=20.0):
+        """Write the caption chunks (same timings the renderer uses) to SRT; returns [(index, text, cps)] over max_cps."""
+        def ts(x):
+            ms = int(round(x * 1000)); return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+        bad = []
+        with open(path, "w") as f:
+            for i, c in enumerate(self.chunks, 1):
+                txt = " ".join(w["w"] for w in c["words"]); dur = c["e"] - c["s"]
+                cps = len(txt) / max(dur, 1e-3)
+                if cps > max_cps: bad.append((i, txt, round(cps, 1)))
+                f.write(f"{i}\n{ts(c['s'])} --> {ts(c['e'])}\n{txt}\n\n")
+        return bad
     def draw(self, base, t):
         cy = self.cy
         for (a, b), v in self.cy_override.items():
@@ -217,6 +253,32 @@ class Captions:
                     self.cache[key] = canvas
                 paste_c(base, self.cache[key], 540, cy, scale=0.8 + 0.2 * ease_out_back((t - c["s"]) / 0.18))
                 return
+
+def fix_words(path, fix=None):
+    """Clean whisper words.json in place: split tokens glued with an em dash ("cake—watch") into two timed words and
+    apply a display map {heard: shown}. Idempotent."""
+    words = json.load(open(path)); fix = fix or {}; out = []
+    for w in words:
+        parts = [p for p in w["w"].replace("—", "— ").split(" ") if p] if "—" in w["w"] else [w["w"]]
+        if len(parts) > 1:
+            parts = [p.replace("—", ",") for p in parts]; n = len(parts); dur = (w["e"] - w["s"]) / n
+            for i, p in enumerate(parts):
+                out.append({"w": p, "s": round(w["s"] + i * dur, 2), "e": round(w["s"] + (i + 1) * dur, 2)})
+        else:
+            out.append(w)
+    for w in out: w["w"] = fix.get(w["w"], w["w"])
+    json.dump(out, open(path, "w"), indent=0)
+    return out
+
+def snap_words_to_segs(words_path, segs_path):
+    """Whisper often starts the first word after a pause late; snap each script line's first word to the line's real
+    start (segs.json from sk.tts) so captions appear with the voice. Idempotent."""
+    words = json.load(open(words_path)); segs = json.load(open(segs_path))
+    for sg in segs:
+        cand = [w for w in words if sg["start"] - 0.4 <= w["s"] <= sg["start"] + 0.6]
+        if cand and cand[0]["s"] > sg["start"]: cand[0]["s"] = round(sg["start"], 2)
+    json.dump(words, open(words_path, "w"), indent=0)
+    return words
 
 # ---------------- reusable overlays ----------------
 def pill(txt, f, bg=(0, 0, 0, 170), fg=WHITE, padx=34, pady=14, icon=None):

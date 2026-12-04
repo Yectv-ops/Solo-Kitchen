@@ -1,0 +1,49 @@
+[
+ {
+  "id": "hook",
+  "text": "Don't stir the last spoonful into your mug cake. Watch what it does in sixty seconds.",
+  "pause": 0.35,
+  "speed": 0.96
+ },
+ {
+  "id": "intro",
+  "text": "Budget Bytes' eggless chocolate mug cake, for one.",
+  "say": "Budget Bites' eggless chocolate mug cake, for one.",
+  "pause": 0.3,
+  "speed": 0.88
+ },
+ {
+  "id": "dry",
+  "text": "Mix two tablespoons of flour, one of cocoa, two teaspoons of sugar, a quarter teaspoon of baking powder and a pinch of salt.",
+  "speed": 0.96
+ },
+ {
+  "id": "wet",
+  "text": "Add two tablespoons of milk and one of oil. Stir until glossy.",
+  "speed": 0.88
+ },
+ {
+  "id": "pb",
+  "text": "Now drop one tablespoon of peanut butter in the middle. Don't stir. It sinks and keeps the center gooey.",
+  "pause": 0.3,
+  "speed": 0.96
+ },
+ {
+  "id": "zap",
+  "text": "Microwave on high for about one minute.",
+  "speed": 0.96
+ },
+ {
+  "id": "tip",
+  "text": "Stop when the top looks set but soft, or it turns rubbery. Strong microwave? Check at fifty seconds.",
+  "pause": 0.35,
+  "speed": 0.88
+ },
+ {
+  "id": "out",
+  "text": "Contains wheat, milk and peanuts. Recipe from Budget Bytes. Follow Solo Kitchen for more meals for one!",
+  "say": "Contains wheat, milk and peanuts. Recipe from Budget Bites. Follow Solo Kitchen for more meals for one!",
+  "pause": 0.5,
+  "speed": 0.85
+ }
+]

@@ -729,3 +729,306 @@ def placemat(Hc, Ac, Gc, cx, cy, R, col=(196, 160, 110)):
     c = np.array(col, np.float32)
     Ac[:] = np.where(m[..., None], c * (0.8 + 0.25 * rid[..., None]) + noise(112, (1, 8))[..., None] * 4, Ac)
     Gc[:] = np.where(m, 0.3, Gc)
+
+# =====================================================================================
+# Mug-cake kit (video 004): mug from above, glossy batter, domed sponge, molten centre.
+# =====================================================================================
+def mug(Hc, Ac, Gc, cx, cy, R, col=(238, 230, 216), inner=(226, 216, 200), handle_ang=-20, wall=0.15):
+    """Ceramic mug seen from above: thick rim, deep inside, loop handle. Returns (inner_radius, floor_height)."""
+    rin, fl = bowl(Hc, Ac, Gc, cx, cy, R, col=col, inner=inner, wall=wall, depth=34, speck=False)
+    a = math.radians(handle_ang); ux, uy = math.cos(a), math.sin(a)
+    hx, hy = cx + ux * (R + 52), cy + uy * (R + 52)
+    d = np.sqrt((XX - hx) ** 2 + (YY - hy) ** 2)
+    ring = np.clip(1 - np.abs(d - 54) / 17, 0, 1) ** 0.6
+    along = (XX - cx) * ux + (YY - cy) * uy
+    m = (ring > 0) & (along > R - 12)
+    h = 30 + ring * 16
+    Hc[:] = np.where(m, np.maximum(Hc, h), Hc)
+    Ac[m] = np.array(col, np.float32); Gc[m] = 0.85
+    # glaze highlight band on rim
+    dd = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
+    band = (np.abs(dd - (rin + R) / 2) < (R - rin) * 0.25)
+    Ac[band] = Ac[band] * 0.96 + 8
+    return rin, fl
+
+def batter(Hc, Ac, Gc, cx, cy, rin, level, swirl=1.0, mix=1.0, t=0.0, col=(74, 40, 26), dry=None, seed=3):
+    """Glossy cake batter poured into the mug up to `level` (fills only where the vessel is lower, so the inner wall
+    stays visible). swirl: spoon spiral ridges. mix<1 shows unmixed powder wedges: dry=[(colour, a0, a1), ...]."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2)
+    m = (d < rin) & (Hc < level)
+    ang = np.arctan2(YY - cy, XX - cx)
+    sp = np.sin(ang - np.log(d + 8) * 7 - t * 3) * swirl * smoothstep(8, 40, d)
+    h = level + sp * 2.6 + noise(seed, 5) * 0.3
+    Hc[m] = np.maximum(Hc[m], h[m])
+    c = np.array(col, np.float32)
+    A = c * (0.95 + 0.07 * sp[..., None]) + noise(seed + 1, 3)[..., None] * 1.5
+    if dry is not None and mix < 1:
+        for dc, a0, a1 in dry:
+            w = ((ang - a0) % (2 * math.pi)) < ((a1 - a0) % (2 * math.pi))
+            k = np.clip((1 - mix) * (0.85 + 0.25 * noise(seed + 7, 1.5)), 0, 1)
+            A = np.where(w[..., None], A * (1 - k[..., None]) + np.array(dc, np.float32) * k[..., None], A)
+            Hc[m & w] += (1 - mix) * (noise(seed + 8, 1.0)[m & w] * 1.2 + 3)
+        Gc[m] = 1.5 * mix + 0.1
+    else:
+        Gc[m] = 1.5
+    Ac[m] = A[m]
+    return d
+
+def cake_top(Hc, Ac, Gc, cx, cy, rin, level, dome=46, col=(104, 62, 42), seed=5, crack=1.0):
+    """Risen microwave sponge domed above the rim: porous crumb, a central fissure with lighter crumb inside."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); m = d < rin + 1
+    prof = np.clip(1 - (d / (rin + 1)) ** 2, 0, 1) ** 0.55
+    pores = np.clip(noise(seed, 1.3), -3, 0.4) * 1.1 + noise(seed + 1, 4.5) * 1.2
+    r = random.Random(seed); im = Image.new("L", (RW, RH), 0); dr = ImageDraw.Draw(im)
+    a = r.uniform(0, math.pi)
+    for j, (L, w) in enumerate([(0.75, 22), (0.4, 12), (0.35, 10)]):
+        aa = a + (0 if j == 0 else r.uniform(0.9, 2.2)); ox, oy = (0, 0) if j == 0 else (math.cos(a) * rin * 0.3 * (1 if j == 1 else -1), math.sin(a) * rin * 0.3 * (1 if j == 1 else -1))
+        pts = [(cx + ox + math.cos(aa) * rin * L * (k / 10 - 0.5) * 2 + r.uniform(-6, 6), cy + oy + math.sin(aa) * rin * L * (k / 10 - 0.5) * 2 + r.uniform(-6, 6)) for k in range(11)]
+        dr.line(pts, fill=255, width=w, joint="curve")
+    cr = gaussian_filter(np.asarray(im, np.float32) / 255, 3.0) * crack
+    h = level + prof * dome + pores - cr * 12
+    Hc[m] = np.maximum(Hc[m], h[m])
+    c = np.array(col, np.float32)
+    A = c * (0.9 + 0.12 * prof[..., None]) + pores[..., None] * 7
+    A = A * (1 - 0.15 * cr[..., None]) + np.array([40, 22, 10], np.float32) * cr[..., None] * 0.3
+    Ac[m] = A[m]; Gc[m] = 0.1 + 0.25 * cr[m]
+    return d
+
+def molten_scoop(Hc, Ac, Gc, cx, cy, R, base, col=(212, 146, 66), seed=9):
+    """Spooned-out hollow in the sponge with a glossy molten peanut-butter pool welling up."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); ang = np.arctan2(YY - cy, XX - cx)
+    edge = R * (1 + 0.09 * np.sin(ang * 4 + seed) + 0.05 * np.sin(ang * 9 + 1) + 0.04 * noise(seed, 2))
+    k = np.clip(1 - d / edge, 0, 1); m = k > 0
+    Hc[m] = np.minimum(Hc[m], (base - 4 - 16 * np.sqrt(k))[m] + noise(seed + 1, 1.2)[m] * 1.5)
+    ring = (d < edge * 1.15) & ~m
+    Ac[ring] = Ac[ring] * 0.75
+    Ac[m] = Ac[m] * 0.72  # moist inner crumb
+    pool = d < edge * 0.78
+    lvl = base - 14 + 2 * np.clip(1 - d / (edge * 0.78), 0, 1) ** 0.5
+    Hc[pool] = lvl[pool] + noise(seed + 2, 6)[pool] * 0.3
+    c = np.array(col, np.float32)
+    fl = np.sin(ang * 2 + d * 0.09) * 0.5 + 0.5
+    A = c * (0.88 + 0.16 * fl[..., None])
+    rimk = smoothstep(edge * 0.6, edge * 0.78, d)
+    A = A * (1 - 0.25 * rimk[..., None]) + np.array([90, 50, 30], np.float32) * 0.25 * rimk[..., None]
+    Ac[pool] = A[pool]; Gc[pool] = 2.0
+def pb_blob(Hc, Ac, Gc, cx, cy, R, base, col=(206, 140, 62), seed=4, h=20, swirl=True):
+    """Peanut-butter dollop: glossy, ridged swirl top."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); ang = np.arctan2(YY - cy, XX - cx)
+    edge = R * (1 + 0.1 * np.sin(ang * 3 + seed) + 0.05 * np.sin(ang * 7))
+    dome = np.clip(1 - (d / edge) ** 2, 0, 1); m = dome > 0
+    rid = np.sin(ang + d * 0.25) * 1.5 * dome if swirl else 0
+    hh = base + dome ** 0.55 * h + rid
+    upd = m & (hh > Hc - 2)
+    Hc[upd] = hh[upd]
+    c = np.array(col, np.float32)
+    Ac[upd] = (c * (0.9 + 0.12 * (np.sin(ang + d * 0.25) * 0.5 + 0.5))[..., None])[upd]
+    Gc[upd] = 1.3
+
+def powder_heap(Hc, Ac, Gc, cx, cy, R, base, col, h=16, grain=1.0, sparkle=0.0, seed=12):
+    """Soft heap of a dry powder (flour, cocoa, sugar...) with fine grain; sparkle>0 adds glinting crystals."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); ang = np.arctan2(YY - cy, XX - cx)
+    edge = R * (1 + 0.12 * np.sin(ang * 3 + seed) + 0.06 * np.sin(ang * 7 + seed * 2))
+    dome = np.clip(1 - d / edge, 0, 1); m = dome > 0
+    g = noise(seed, 0.7) * grain
+    hh = base + dome ** 0.8 * h + g * 0.6 * dome
+    upd = m & (hh > Hc)
+    Hc[upd] = hh[upd]
+    c = np.array(col, np.float32)
+    Ac[upd] = (c * (0.95 + 0.05 * g[..., None]))[upd]
+    Gc[upd] = 0.05
+    if sparkle:
+        s = (noise(seed + 3, 0.6) > 2.2) & upd
+        Ac[s] = 255; Gc[s] = 3.0 * sparkle
+
+def spoon(Hc, Ac, Gc, x, y, ang, L=300, bw=70, bh=96, base=60, load=None, load_seed=4):
+    """Metal tablespoon seen from above, bowl at (x, y), handle along angle `ang`. load: colour of a heaped filling."""
+    ux, uy = math.cos(ang), math.sin(ang)
+    hx0, hy0 = x + ux * bh * 0.45, y + uy * bh * 0.45
+    tube(Hc, Ac, Gc, [(hx0, hy0), (hx0 + ux * L * 0.5, hy0 + uy * L * 0.5), (hx0 + ux * L, hy0 + uy * L)], 18, base, (196, 198, 204), g=2.2)
+    px, py = XX - x, YY - y; a = px * ux + py * uy; b = -px * uy + py * ux
+    e = (a / (bh / 2)) ** 2 + (b / (bw / 2)) ** 2; m = e < 1
+    hh = base + 4 + 6 * e
+    Hc[m] = np.maximum(Hc[m], hh[m]); Ac[m] = np.array([200, 202, 208], np.float32) * (0.85 + 0.2 * e[m])[..., None]; Gc[m] = 2.5
+    if load is not None:
+        pb_blob(Hc, Ac, Gc, x, y, bw * 0.46, base + 8, col=load, seed=load_seed, h=18)
+
+# =====================================================================================
+# Cucumber-salad kit (video 005): clear deli container, cucumber slices, mandoline, toppings.
+# =====================================================================================
+def deli_container(Hc, Ac, Gc, cx, cy, R, base_col=None):
+    """Clear plastic quart deli container from above: glossy double rim, ribbed floor ring. Returns floor height."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); m = d < R
+    under = Ac.copy()
+    floor = 4.0
+    rib = (np.abs(np.sin(d * 0.9)) ** 4) * smoothstep(R * 0.78, R * 0.84, d) * smoothstep(R * 0.9, R * 0.86, d)
+    h = floor + rib * 1.2
+    rim1 = np.clip(1 - np.abs(d - (R - 6)) / 7, 0, 1) ** 0.5
+    rim2 = np.clip(1 - np.abs(d - (R - 22)) / 5, 0, 1) ** 0.5
+    h = np.maximum(h, np.maximum(rim1 * 40, rim2 * 30))
+    Hc[:] = np.where(m, np.maximum(Hc * 0.2, h), Hc)
+    tint = np.array([236, 244, 240], np.float32)
+    k = np.where(m, 0.16 + 0.5 * np.maximum(rim1, rim2) + 0.15 * rib, 0)[..., None]
+    Ac[:] = under * (1 - k) + tint * k
+    Gc[m] = 1.6
+    Gc[m & ((rim1 > 0.2) | (rim2 > 0.2))] = 3.0
+    return floor
+
+def _slice_kernel(size, seed):
+    """One cucumber slice, supersampled: returns (height, colour, alpha) at `size` px."""
+    S = size * 3; y, x = np.mgrid[0:S, 0:S].astype(np.float32); c = (S - 1) / 2
+    rr = random.Random(seed * 100)
+    ang = np.arctan2(y - c, x - c)
+    r = np.sqrt((x - c) ** 2 + (y - c) ** 2) / c * (1 + 0.025 * np.sin(ang * 5 + seed))
+    flesh = np.array([214, 234, 176], np.float32); inner = np.array([196, 222, 160], np.float32)
+    col = flesh[None, None] * (1 - smoothstep(0.75, 0.3, r)[..., None]) + inner[None, None] * smoothstep(0.75, 0.3, r)[..., None]
+    col = col * (0.96 + 0.04 * np.sin(ang * 23 + r * 9)[..., None])           # radial fibres
+    skin = smoothstep(0.9, 0.94, r)
+    sk_col = np.array([34, 86, 38], np.float32) * (0.85 + 0.3 * (np.sin(ang * 40 + seed) > 0.6))[..., None]
+    col = col * (1 - skin[..., None]) + sk_col * skin[..., None]
+    band = smoothstep(0.82, 0.88, r) * (1 - skin)
+    col = col * (1 - band[..., None] * 0.5) + np.array([120, 176, 90], np.float32) * band[..., None] * 0.5
+    lobe = 0.44 + 0.11 * np.cos(3 * (ang + seed))
+    cav = smoothstep(lobe + 0.02, lobe - 0.04, r)
+    col = col * (1 - cav[..., None] * 0.35) + np.array([232, 240, 200], np.float32) * cav[..., None] * 0.35
+    for i in range(9):
+        a = seed + i * 2 * math.pi / 9 + rr.uniform(-0.12, 0.12); rad = c * (0.3 + rr.uniform(-0.03, 0.03))
+        sx, sy = c + math.cos(a) * rad, c + math.sin(a) * rad
+        ca, sa = math.cos(a), math.sin(a)
+        u = ((x - sx) * ca + (y - sy) * sa) / (c * 0.09); v = (-(x - sx) * sa + (y - sy) * ca) / (c * 0.05)
+        sm = np.clip(1 - (u * u + v * v), 0, 1)
+        col = col * (1 - sm[..., None]) + np.array([244, 248, 222], np.float32) * sm[..., None]
+    alpha = np.clip((1.0 - r) * c / 1.5, 0, 1)
+    h = (3.0 + 0.5 * (1 - r) + skin * 0.7) * (alpha > 0)
+    def down(a): return np.array(Image.fromarray(a.astype(np.float32)).resize((size, size), Image.LANCZOS))
+    return down(h), np.stack([down(col[..., k]) for k in range(3)], -1), np.clip(down(alpha), 0, 1)
+
+SLICE_K = {}
+def cuc_slice(Hc, Ac, Gc, x, y, size, base, tilt=0.0, ang=0.0, seed=0, tint=None):
+    key = (size, seed % 6)
+    if key not in SLICE_K: SLICE_K[key] = _slice_kernel(size, seed % 6)
+    h, col, al = SLICE_K[key]
+    if tilt or ang:
+        sq = max(0.55, 1 - abs(tilt)); sz = (size, max(2, int(size * sq)))
+        def tf(a):
+            im = Image.fromarray(a.astype(np.float32)).resize(sz, Image.BILINEAR)
+            return np.array(im.rotate(math.degrees(ang), Image.BILINEAR, expand=True))
+        h, al = tf(h), np.clip(tf(al), 0, 1); col = np.stack([tf(col[..., k]) for k in range(3)], -1)
+        hl = np.linspace(-1, 1, h.shape[0])[:, None] * tilt * 5
+        h = h + np.where(al > 0.5, hl, 0)
+    sh, sw = al.shape
+    x0, y0 = int(x - sw / 2), int(y - sh / 2)
+    xa, ya = max(0, x0), max(0, y0); xb, yb = min(RW, x0 + sw), min(RH, y0 + sh)
+    if xa >= xb or ya >= yb: return
+    sub = (slice(ya - y0, yb - y0), slice(xa - x0, xb - x0)); reg = (slice(ya, yb), slice(xa, xb))
+    hv = h[sub] + base; a = al[sub]
+    vis = (a > 0.02) & (hv > Hc[reg] - 0.5)
+    cc = col[sub]
+    if tint is not None:
+        tc, ta = tint; cc = cc * (1 - ta) + np.array(tc, np.float32) * ta
+    A = Ac[reg]; aa = (a * vis)[..., None]
+    A[:] = A * (1 - aa) + cc * aa
+    up = vis & (a > 0.5)
+    Hc[reg][up] = hv[up]; Gc[reg][up] = 1.1
+
+def slice_pile(Hc, Ac, Gc, cx, cy, R, base, n, seed=1, tint=None, size=104, order=None):
+    """n cucumber slices dropped into a container of radius R; returns positions used."""
+    r = random.Random(seed); pos = []
+    for i in range(n):
+        a = r.uniform(0, 2 * math.pi); rr = R * 0.78 * math.sqrt(r.random())
+        x, y = cx + math.cos(a) * rr, cy + math.sin(a) * rr
+        sz = int(size * r.uniform(0.86, 1.06))
+        hb = float(gaussian_filter(Hc[int(y) - 3:int(y) + 4, int(x) - 3:int(x) + 4], 1).max()) if 3 < x < RW - 4 and 3 < y < RH - 4 else base
+        hb = max(base, hb - 1.5)
+        cuc_slice(Hc, Ac, Gc, x, y, sz, hb, tilt=r.uniform(-0.35, 0.35), ang=r.uniform(0, math.pi), seed=i, tint=tint)
+        pos.append((x, y))
+    return pos
+
+def cucumber_whole(Hc, Ac, Gc, x0, y0, x1, y1, w, base):
+    """Whole English cucumber (long capsule) with bumpy dark-green skin from (x0,y0) to (x1,y1)."""
+    tube(Hc, Ac, Gc, [(x0, y0), (x1, y1)], w, base, (48, 108, 50), g=0.9, hscale=0.8)
+    L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / max(L, 1), (y1 - y0) / max(L, 1)
+    r = random.Random(3)
+    for i in range(int(L / 14)):
+        t = r.random(); off = r.uniform(-0.35, 0.35) * w
+        px, py = x0 + ux * L * t - uy * off, y0 + uy * L * t + ux * off
+        if 0 < px < RW and 0 < py < RH:
+            hb = float(Hc[int(py), int(px)])
+            place(Hc, Ac, KERNELS[i % len(KERNELS)], px, py, 9, hb + 1.2, np.array([70, 130, 64], np.float32))
+    # pale cut face at the end being sliced
+    cuc_slice(Hc, Ac, Gc, x1, y1, int(w * 1.0), base + w * 0.3, tilt=0.7, ang=math.atan2(uy, ux), seed=2)
+
+def mandoline(Hc, Ac, Gc, cx, cy, L, Wd, ang, base=44):
+    """Plastic mandoline slicer bridging the container: white deck, dark blade slot, grey side rails."""
+    ux, uy = math.cos(ang), math.sin(ang); px, py = XX - cx, YY - cy
+    a = px * ux + py * uy; b = -px * uy + py * ux
+    m = (np.abs(a) < L / 2) & (np.abs(b) < Wd / 2)
+    rail = m & (np.abs(b) > Wd / 2 - 16)
+    slot = m & (np.abs(a - L * 0.08) < 5) & (np.abs(b) < Wd / 2 - 16)
+    Hc[m] = base + 4; Hc[rail] = base + 12; Hc[slot] = base - 6
+    Ac[m] = np.array([244, 244, 240], np.float32); Ac[rail] = np.array([150, 160, 156], np.float32); Ac[slot] = np.array([30, 30, 32], np.float32)
+    edge = m & (np.abs(a - L * 0.08 - 7) < 2) & (np.abs(b) < Wd / 2 - 16)
+    Ac[edge] = np.array([210, 214, 220], np.float32); Gc[edge] = 3.0
+    Gc[m & ~edge] = 0.6
+    return (cx + ux * L * 0.08, cy + uy * L * 0.08)
+
+def coat(Hc, Ac, Gc, cx, cy, R, col, amt, mask_h=5.0, seed=21, spread=1.0, gloss=1.8):
+    """Sauce coating: tints the food (H above mask_h) inside radius R*spread with col by amt, adds gloss, and pools
+    a thin layer on the container floor."""
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2) * (1 + 0.2 * noise(seed, 10))
+    k = np.clip(1 - d / (R * spread), 0, 1) ** 0.5 * amt
+    inside = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2) < R * 0.97
+    k = k * inside
+    food = (Hc > mask_h) & inside
+    Ac[:] = np.where(food[..., None], Ac * (1 - k[..., None] * 0.55) + np.array(col, np.float32) * k[..., None] * 0.55, Ac)
+    Gc[:] = np.where(food & (k > 0.05), np.maximum(Gc, gloss * k + 1.0), Gc)
+    pool = (~food) & inside & (d < R * 0.9)
+    Ac[pool] = Ac[pool] * (1 - 0.6 * k[pool][..., None]) + np.array(col, np.float32) * 0.6 * k[pool][..., None]
+    Gc[pool & (k > 0.05)] = 2.4
+
+def sprinkle(Hc, Ac, Gc, cx, cy, R, n, col, size=(3, 5), seed=31, h=1.2, g=0.4, shape="seed"):
+    """Sesame seeds / sugar crystals / chili flakes scattered on top of whatever is there."""
+    r = random.Random(seed)
+    for i in range(n):
+        a = r.uniform(0, 2 * math.pi); rr = R * math.sqrt(r.random()); x = cx + math.cos(a) * rr; y = cy + math.sin(a) * rr
+        if not (6 < x < RW - 7 and 6 < y < RH - 7): continue
+        hb = float(Hc[int(y), int(x)])
+        if shape == "seed":
+            an = r.uniform(0, math.pi); L = r.uniform(*size)
+            tube(Hc, Ac, Gc, [(x - math.cos(an) * L / 2, y - math.sin(an) * L / 2), (x + math.cos(an) * L / 2, y + math.sin(an) * L / 2)], L * 0.6, hb + 0.3, col, g=g)
+        else:
+            s = int(r.uniform(*size)); place(Hc, Ac, KERNELS[i % len(KERNELS)], x, y, s, hb + h, np.array(col, np.float32) * r.uniform(0.9, 1.08))
+            if g > 1: Gc[int(y), int(x)] = 3.0
+
+def scallion_rings(Hc, Ac, Gc, cx, cy, R, n, seed=41):
+    r = random.Random(seed)
+    for i in range(n):
+        a = r.uniform(0, 2 * math.pi); rr = R * math.sqrt(r.random()); x = cx + math.cos(a) * rr; y = cy + math.sin(a) * rr
+        if not (12 < x < RW - 13 and 12 < y < RH - 13): continue
+        hb = float(Hc[int(y), int(x)]); s = r.uniform(13, 21)
+        green = r.random() < 0.7
+        col = (70, 160, 60) if green else (236, 244, 220)
+        d = np.sqrt((XX[int(y) - 12:int(y) + 13, int(x) - 12:int(x) + 13] - x) ** 2 + (YY[int(y) - 12:int(y) + 13, int(x) - 12:int(x) + 13] - y) ** 2)
+        ring = (d < s / 2) & (d > s / 2 - 3.6)
+        reg = (slice(int(y) - 12, int(y) + 13), slice(int(x) - 12, int(x) + 13))
+        Hc[reg][ring] = hb + 2.0; Ac[reg][ring] = col; Gc[reg][ring] = 0.9
+
+def drizzle(Hc, Ac, Gc, pts, w, col, flakes=0, seed=51, amt=0.7):
+    """Chili-oil drizzle along a polyline: translucent glossy red with dark chili flakes."""
+    im = Image.new("L", (RW, RH), 0); ImageDraw.Draw(im).line(pts, fill=255, width=int(w), joint="curve")
+    m = gaussian_filter(np.asarray(im, np.float32) / 255, 1.2) * amt
+    Ac[:] = Ac * (1 - m[..., None]) + np.array(col, np.float32) * m[..., None]
+    Gc[:] = np.where(m > 0.2, 3.0, Gc); Hc[:] = Hc + m * 0.8
+    r = random.Random(seed)
+    ys, xs = np.nonzero(m > 0.3)
+    for i in range(min(flakes, len(xs))):
+        k = r.randrange(len(xs)); x, y = xs[k] + r.uniform(-3, 3), ys[k] + r.uniform(-3, 3)
+        if 4 < x < RW - 5 and 4 < y < RH - 5:
+            place(Hc, Ac, KERNELS[i % len(KERNELS)], x, y, int(r.uniform(4, 8)), float(Hc[int(y), int(x)]) + 0.8, np.array([110, 20, 12], np.float32))
+
+def container_lid(Hc, Ac, Gc, cx, cy, R, alpha=0.55):
+    d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); m = d < R + 4
+    rings = np.abs(np.sin(d * 0.25)) ** 6 * smoothstep(R * 0.5, R * 0.55, d) * 0.8
+    Hc[m] = 60 + rings[m] * 2 + np.clip(1 - np.abs(d - R) / 8, 0, 1)[m] * 8
+    Ac[m] = Ac[m] * (1 - alpha) + np.array([238, 244, 242], np.float32) * alpha
+    Gc[m] = 2.6

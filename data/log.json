@@ -52,5 +52,43 @@
     "youtube_id": "JPIqnYKdcDE",
     "status": "PUBLISHED",
     "youtube_published_at": "2026-12-03T23:04:25Z"
+  },
+  {
+    "n": 4,
+    "slug": "004-peanut-butter-mug-cake",
+    "date_made": "2026-12-04",
+    "topic": "Budget Bytes' eggless chocolate mug cake with an unstirred peanut-butter center (2 tbsp flour, 1 tbsp cocoa, 2 tsp sugar, 1/4 tsp baking powder, pinch salt, 2 tbsp milk, 1 tbsp oil, 1 tbsp peanut butter; ~1 min microwave)",
+    "category": "student-budget / microwave dessert",
+    "main_ingredient": "chocolate + flour (peanut butter)",
+    "source": "https://www.budgetbytes.com/the-one-chocolate-mug-cake/",
+    "style": "'cocoa cutaway': dusty-pink linen + teal mug own3d top-down (powder heaps, glossy swirled batter, PB blob, domed cracked sponge, molten PB scoop reveal) alternating with flat-graphic SIDE CROSS-SECTION of the mug where each dry ingredient drops in as a visible layer, PB sinks, cake rises on an amber microwave-glow bg; cocoa/cream/peanut-tan/teal palette; Lilita One type; 2-column ingredient chips with texture swatches; ✓/✗ 'when to stop' checklist; timer rings; captions Lilita cream/tan, moved to y=790 over cutaway scenes; music seed 21",
+    "hook_type": "open_loop",
+    "hook": "Don't stir the last spoonful into your mug cake. Watch what it does in sixty seconds.",
+    "title": "1-Minute Eggless Chocolate Mug Cake (Gooey Center) 🍫",
+    "duration_s": 45.7,
+    "publish_at_et": "2026-12-04T12:00:00-05:00",
+    "metricool_post_id": 453847917,
+    "metricool_uuid": "-5616269739097567313",
+    "youtube_id": null,
+    "status": "SCHEDULED"
+  },
+  {
+    "n": 5,
+    "slug": "005-viral-cucumber-salad",
+    "date_made": "2026-12-04",
+    "topic": "Logan Moffitt's viral TikTok cucumber salad shaken in a quart deli container (1 English cucumber, 1 tbsp soy, 1 tsp fish sauce, 1/2 tsp sesame oil, 1/2 tsp sugar, pinch MSG, 1 garlic clove, 1 scallion, sesame seeds, optional chili oil)",
+    "category": "viral / no-cook 5-minute",
+    "main_ingredient": "cucumber",
+    "source": "https://www.buzzfeed.com/claudiasantos/cucumber-salad-tiktok-recipe",
+    "style": "'deli diagram': dark slate-green linen, clear deli container top-down own3d (supersampled cucumber slices, mandoline + whole cucumber slicing, soy/fish-sauce coating, sesame-oil beads, sugar/MSG crystals, grated garlic, scallion rings, sesame seeds, chili-oil puddles); hook = three counter tiles 1/1/5 over hero; ingredients as left-column callout labels with animated lime leader lines to where each lands; red hand-guard safety badge; flat side-view SHAKE motion graphic with motion blur on green radial bg; Bebas Neue type, lime/ink/mint palette, Bebas captions; music seed 26",
+    "hook_type": "stated",
+    "hook": "You only need one cucumber, one container and five minutes for TikTok's favorite salad.",
+    "title": "The 5-Minute Viral Cucumber Salad (1 Cucumber, 1 Shake) 🥒",
+    "duration_s": 46.6,
+    "publish_at_et": "2026-12-04T18:00:00-05:00",
+    "metricool_post_id": 453848250,
+    "metricool_uuid": "-2757250509526710423",
+    "youtube_id": null,
+    "status": "SCHEDULED"
   }
 ]
