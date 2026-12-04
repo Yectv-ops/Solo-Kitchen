@@ -128,3 +128,19 @@ Channel hard rules (facts, sources, length limits, language, no guarantees, cred
 
 ## Extra sound effects (4 Dec 2026)
 `assets/audio/sfx/` has ElevenLabs-generated `whoosh_soft`, `whoosh_fast`, `pop_in`, `tick_number` (peak -1 dBFS) you may use in place of synthesized ones, ~12–16 dB under the voice.
+
+## Experiments and checks (owner's decisions, 4 Dec 2026)
+These come from the channel audit of 4 Dec 2026. Channel rules (exact visuals, measurements, credits) always win.
+- **Hook A/B test (until 18 Dec)**: video A (12:00 ET) opens with an **open loop**: the promise or trick without the
+  payoff ("One ice cube fixes leftover rice. Here's how."; "Gordon Ramsay never whisks his eggs. Watch what he does
+  instead."). Video B (18:00 ET) keeps the current style. Record `"hook_type": "open_loop"` or `"stated"` in
+  `data/log.json`. After 18 Dec the stats run compares the two groups.
+- **Titles**: put a number in the title whenever the recipe has a natural one (ingredients, minutes, grams, servings);
+  "3-Ingredient", "1 Ice Cube", "10-Minute". Keep the dish name within the first ~40 characters (mobile feed).
+- **Caption reading speed** (part of QA step 8/9): write the caption chunks to `videos/NNN/captions.srt` from the
+  same timings the renderer uses and check them with the `caption-qa` skill if available (otherwise its rule
+  directly): **≤ 20 characters per second** per caption. Fix a faster chunk by holding it longer or splitting it.
+- **Measurements check**: if the Skill tool lists `doublecheck`, run it in one-shot mode on the ingredient amounts
+  and conversions (g ↔ cups/tbsp/tsp) before rendering.
+- **Metricool quota**: the free plan allows 20 published posts per calendar month. When fewer than 2 remain, follow
+  the trigger prompt's quota guard (alert the owner; he decides between Buffer and a Metricool upgrade).
