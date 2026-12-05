@@ -10,3 +10,6 @@ videos/*/scenes/
 videos/*/list.txt
 __pycache__/
 videos/*/segs.json
+
+# Brand assets must be committed (4 Dec 2026)
+!assets/audio/**
